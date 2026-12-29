@@ -1,0 +1,22 @@
+directory: /music
+library: /config/musiclibrary.blb
+
+import:
+  move: yes
+  write: yes
+  quiet: yes
+  quiet_fallback: asis
+  log: /config/beet.log
+
+paths:
+  default: $albumartist/$album/$track $title
+  singleton: $artist/Singles/$title
+  comp: Various Artists/$album/$track $title
+
+plugins: fetchart embedart ftintitle duplicates
+
+fetchart:
+  auto: yes
+
+embedart:
+  auto: yes
