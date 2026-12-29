@@ -1,0 +1,44 @@
+services:
+  metube:
+    image: ghcr.io/alexta69/metube:latest
+    container_name: metube
+    restart: unless-stopped
+    ports:
+      - "${METUBE_PORT:-8081}:8081"
+    environment:
+      - UID=${PUID}
+      - GID=${PGID}
+      - TZ=${TZ}
+      - DOWNLOAD_DIR=/downloads
+      - AUDIO_DOWNLOAD_DIR=/downloads
+      - STATE_DIR=/state
+      - TEMP_DIR=/tmpdl
+      - DEFAULT_THEME=dark
+      - CUSTOM_DIRS=true
+      - CREATE_CUSTOM_DIRS=true
+      - DOWNLOAD_DIRS_INDEXABLE=true
+      # Hiện ô nhập tuỳ chọn yt-dlp cho từng lượt tải.
+      # Chỉ bật khi MeTube nằm trong LAN/VPN — xem phần Bảo mật trong README.
+      - ALLOW_YTDL_OPTIONS_OVERRIDES=true
+      - OUTPUT_TEMPLATE=%(artist,creator,uploader)s/%(title)s.%(ext)s
+      - 'YTDL_OPTIONS={"format":"bestaudio/best","writethumbnail":true,"postprocessors":[{"key":"FFmpegExtractAudio","preferredcodec":"mp3","preferredquality":"320"},{"key":"FFmpegMetadata","add_metadata":true},{"key":"EmbedThumbnail","already_have_thumbnail":false}]}'
+    volumes:
+      - ${LIBRARY_DIR}:/downloads
+      - ${DOCKER_DIR}/state:/state
+      - ${DOCKER_DIR}/tmp:/tmpdl
+
+  # Tuỳ chọn: dọn tag + ảnh bìa và xếp lại thư viện theo chuẩn MusicBrainz.
+  # Không cần beets vẫn chạy tốt — MeTube đã tự chia theo tên tác giả.
+  beets:
+    image: lscr.io/linuxserver/beets:latest
+    container_name: beets
+    restart: unless-stopped
+    ports:
+      - "${BEETS_PORT:-8337}:8337"
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ./beets/config:/config
+      - ${LIBRARY_DIR}:/music
